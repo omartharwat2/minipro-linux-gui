@@ -1,3 +1,9 @@
+################################################################################
+# Copyright (c) 2026 Omar Tharwat (Vartoulo Inc.)
+# Licensed under the MIT License. See LICENSE file for details.
+# Location: Egypt | Website: vartoulo.com | Whatsapp: +201004992967
+################################################################################
+
 cmake_minimum_required(VERSION 3.22)
 
 set(PROJECT_NAME "minipro-gui")
@@ -6,8 +12,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 project(${PROJECT_NAME} LANGUAGES C CXX)
 
-list(APPEND CMAKE_MODULE_PATH ${CMAKE_BINARY_DIR})
-list(APPEND CMAKE_PREFIX_PATH ${CMAKE_BINARY_DIR})
+# Optimization flags
+set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3")
+set(CMAKE_CXX_FLAGS_MINSIZEREL "${CMAKE_CXX_FLAGS_MINSIZEREL} -O3")
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
@@ -19,39 +26,33 @@ find_package(Qt6 COMPONENTS
         Widgets
         REQUIRED)
 
-set(RESOURCE_FILES ${PROJECT_NAME}.qrc)
+# Clean source files list (CLI Backend only)
+set(H_FILES 
+    src/MainWindow.h
+    src/HexEditorWidget.h
+    src/ZifWidget.h
+    src/TopPanel.h
+    src/AutoSearchDialog.h
+)
 
-file(GLOB H_FILES "src/*.h")
-file(GLOB CPP_FILES "src/*.cpp")
-file(GLOB INCLUDE "src/include/*.*")
+set(CPP_FILES 
+    src/main.cpp
+    src/MainWindow.cpp
+    src/HexEditorWidget.cpp
+    src/ZifWidget.cpp
+    src/TopPanel.cpp
+    src/AutoSearchDialog.cpp
+)
 
-if (APPLE)
-    set(CMAKE_MACOSX_BUNDLE YES)
+add_executable(${PROJECT_NAME} ${CPP_FILES} ${H_FILES})
 
-    set(XCODE_ATTRIBUTE_CODE_SIGN_STYLE "Manual")
-    set(XCODE_ATTRIBUTE_DEVELOPMENT_TEAM "6553V8F734")
-    set(XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY "Developer ID Application")
-    set(XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED TRUE)
+target_link_libraries(${PROJECT_NAME} PRIVATE 
+    Qt::Core
+    Qt::Gui
+    Qt::Widgets
+)
 
-    set(MACOSX_BUNDLE_ICON_FILE AppIcon.icns)
-    set(app_icon_macos "${CMAKE_CURRENT_SOURCE_DIR}/res/AppIcon.icns")
-    set_source_files_properties(${app_icon_macos} PROPERTIES
-            MACOSX_PACKAGE_LOCATION "Resources")
-    add_executable(${PROJECT_NAME} MACOSX_BUNDLE ${CPP_FILES} ${H_FILES} ${INCLUDE} ${app_icon_macos})
-    set_target_properties(${PROJECT_NAME} PROPERTIES
-            MACOSX_BUNDLE TRUE
-            XCODE_ATTRIBUTE_CODE_SIGN_STYLE ${XCODE_ATTRIBUTE_CODE_SIGN_STYLE}
-            XCODE_ATTRIBUTE_DEVELOPMENT_TEAM ${XCODE_ATTRIBUTE_DEVELOPMENT_TEAM}
-            XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY ${XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY}
-            XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED ${XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED}
-            XCODE_ATTRIBUTE_OTHER_CODE_SIGN_FLAGS "--timestamp=http://timestamp.apple.com/ts01  --options=runtime,library"
-            XCODE_ATTRIBUTE_CODE_SIGN_INJECT_BASE_ENTITLEMENTS "NO"
-    )
-
-else ()
-    add_executable(${PROJECT_NAME} ${CPP_FILES} ${H_FILES} ${INCLUDE})
-endif()
-
-target_link_libraries(${PROJECT_NAME} PRIVATE Qt::Core
-        Qt::Gui
-        Qt::Widgets)
+# Installation support
+install(TARGETS ${PROJECT_NAME}
+        RUNTIME DESTINATION bin
+)

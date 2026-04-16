@@ -1,117 +1,102 @@
-#ifndef MINIPRO_GUI_MAINWINDOW_H
-#define MINIPRO_GUI_MAINWINDOW_H
+/*
+ * Copyright (c) 2026 Omar Tharwat (Vartoulo Inc.)
+ * Licensed under the MIT License. See LICENSE file for details.
+ * Location: Egypt | Website: vartoulo.com | Whatsapp: +201004992967
+ */
+
+#ifndef MAINWINDOW_H
+#define MAINWINDOW_H
 
 #include <QMainWindow>
-#include <QStatusBar>
+#include <QToolBar>
+#include <QAction>
+#include <QDockWidget>
+#include <QTabWidget>
 #include <QProcess>
-#include <QLabel>
-#include <QPushButton>
+#include <QStatusBar>
 #include <QPlainTextEdit>
-#include <QGridLayout>
-#include <QRegularExpression>
-#include <QFileDialog>
-#include <QFile>
-#include <QTableView>
-#include <QListWidget>
-#include <QLineEdit>
-#include <QGroupBox>
-#include <QComboBox>
 #include <QCheckBox>
-#include <QHeaderView>
-#include <iostream>
-#include <array>
-#include "HexView.h"
+#include <QComboBox>
+#include <QProgressBar>
+
+#include "HexEditorWidget.h"
+#include "ZifWidget.h"
+#include "TopPanel.h"
 
 class MainWindow : public QMainWindow {
- Q_OBJECT
+  Q_OBJECT
 
  public:
   explicit MainWindow(QWidget *parent = nullptr);
-  ~MainWindow() override;
-
-  void check_for_minipro();
-  bool minipro_found;
+  ~MainWindow();
 
  private slots:
-  void check_for_programmer();
-  void get_devices();
-  void select_device(const QString & = "");
-  void async_process_err_output() const;
-  void async_process_std_output() const;
-  void read_device_output(int, QProcess::ExitStatus);
+  void onLoadClicked();
+  void onSaveClicked();
+  void onAutoClicked();
+  void onCheckClicked();
+  void onBlankClicked();
+  void onVerifyClicked();
+  void onReadClicked();
+  void onProcClicked();
+  void onEraseClicked();
+  void onCalcuClicked();
+  void onAboutClicked();
+  void onExitClicked();
 
-  void run_command();
-  void read_device();
-  void write_device();
-  void update_firmware();
+  void onClearLogClicked();
+  void onSaveLogLogClicked();
+
+  void updateGlobalStatus(const QString &status);
+  void executeMinipro(const QStringList &args);
+  void onProcessFinished(int exitCode, QProcess::ExitStatus exitStatus);
+  void onReadyReadStandardOutput();
+  void onReadyReadStandardError();
+  void onStopClicked();
+  void handleOutput(const QString &text);
 
  private:
-  QWidget *window;
+  void createToolbar();
+  void createCentralWidget();
+  void createBottomPanel();
+  void createDockWidgets();
+  void applyLightTheme();
+  QString getFlashSizeInfo(const QString &model);
+  void setControlsEnabled(bool enabled);
 
-  QGridLayout *layout;
+  // Core Widgets
+  QToolBar *m_toolbar;
+  QAction *m_stopAction;
+  HexEditorWidget *m_hexEditor;
+  ZifWidget *m_zifWidget;
+  TopPanel *m_topPanel;
+  QDockWidget *m_logDock;
+  QPlainTextEdit *m_statusLog;
+  QProgressBar *m_progressBar;
+  QTabWidget *m_bottomTabs;
 
-  QFont monospace_font;
+  // Process handling
+  QProcess *m_process;
+  QString m_currentDevice;
+  QString m_currentPackage;
+  
+  enum class Action { None, Reading, Writing, Erasing } m_pendingAction = Action::None;
+  
+  bool m_programmerConnected = false;
+  bool m_firstPoll = true;
 
-  const QString temp_file_name = "temp.bin";
+  // Options Panel Widgets
+  QCheckBox *m_pinDetect;
+  QCheckBox *m_eraseBefore;
+  QCheckBox *m_verifyAfter;
+  QCheckBox *m_skipBlank;
+  QCheckBox *m_blankCheck;
+  QCheckBox *m_autoSnNum;
+  QCheckBox *m_skipIdCheck;
 
-  QProcess *async_process;
-
-  QPushButton *button_run_command;
-  QPushButton *button_write;
-  QPushButton *button_read;
-  QPushButton *button_update;
-
-  QLabel *device_name_label;
-  QLineEdit *device_name;
-  QLabel *device_memory_label;
-  QLineEdit *device_memory;
-  QLabel *device_package_label;
-  QLineEdit *device_package;
-  QLabel *device_protocol_label;
-  QLineEdit *device_protocol;
-  QLabel *device_readbuffer_label;
-  QLineEdit *device_readbuffer;
-  QLabel *device_writebuffer_label;
-  QLineEdit *device_writebuffer;
-  [[maybe_unused]] QLineEdit *device_other;
-
-  bool programmer_found;
-
-  QString programmer;
-  QString device;
-
-  QComboBox *combobox_programmer;
-  QComboBox *combobox_device;
-  [[maybe_unused]] QComboBox *vpp;
-  [[maybe_unused]] QComboBox *vdd;
-  [[maybe_unused]] QComboBox *vcc;
-
-  QCheckBox *no_id_error;
-  QCheckBox *skip_id;
-  QCheckBox *no_size_error;
-  QCheckBox *skip_verify;
-  QCheckBox *pin_check;
-  QCheckBox *blank_check;
-  QCheckBox *erase_device;
-  QCheckBox *hardware_check;
-
-  QPlainTextEdit *status_view;
-
-  QTableView *hexTableView;
-  HexView hexViewModel;
-
-  QStringList programmers_list;
-  QStringList devices_list;
-
-  void initializer();
-  void format_hex_table_columns() const;
-  void disable_buttons();
-  void enable_buttons();
-  [[nodiscard]] QStringList parse_checkboxes() const;
-  static QString run_process(QPlainTextEdit &, const QStringList &, const QString &);
-  void run_async_process(QStringList &, const QString &);
-  void build_default_hex_output();
-  void build_formatted_hex_output();
+  // Others Panel Widgets
+  QCheckBox *m_unprotect;
+  QComboBox *m_spiClock;
 };
 
-#endif //MINIPRO_GUI_MAINWINDOW_H
+#endif // MAINWINDOW_H

@@ -1,3 +1,9 @@
+/*
+ * Copyright (c) 2026 Omar Tharwat (Vartoulo Inc.)
+ * Licensed under the MIT License. See LICENSE file for details.
+ * Location: Egypt | Website: vartoulo.com | Whatsapp: +201004992967
+ */
+
 #include "../src/MainWindow.h"
 #include <QtTest/QtTest>
 #include <QtTest/QSignalSpy>

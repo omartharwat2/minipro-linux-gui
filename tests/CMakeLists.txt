@@ -1,3 +1,9 @@
+################################################################################
+# Copyright (c) 2026 Omar Tharwat (Vartoulo Inc.)
+# Licensed under the MIT License. See LICENSE file for details.
+# Location: Egypt | Website: vartoulo.com | Whatsapp: +201004992967
+################################################################################
+
 cmake_minimum_required(VERSION 3.16)
 
 set(PROJECT_NAME "minipro-gui")

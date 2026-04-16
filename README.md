@@ -1,52 +1,73 @@
-![minipro.jpg](res%2FAppIcon.ico)
-# MINIPRO-GUI
-### *GUI wrapper for the [minipro CLI tool](https://gitlab.com/DavidGriffith/minipro) - a free and open TL866 series programmer*
+# Minipro GUI - Vartoulo Edition
 
-[![Unit Tests](https://github.com/twelve-chairs/minipro-gui/actions/workflows/tests.yaml/badge.svg)](https://github.com/twelve-chairs/minipro-gui/actions/workflows/tests.yaml)
-[![Build Ubuntu](https://github.com/twelve-chairs/minipro-gui/actions/workflows/ubuntu.yaml/badge.svg)](https://github.com/twelve-chairs/minipro-gui/actions/workflows/ubuntu.yaml)
-[![Build MacOS](https://github.com/twelve-chairs/minipro-gui/actions/workflows/macos.yaml/badge.svg)](https://github.com/twelve-chairs/minipro-gui/actions/workflows/macos.yaml)
-[![CodeQL](https://github.com/twelve-chairs/minipro-gui/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/twelve-chairs/minipro-gui/actions/workflows/github-code-scanning/codeql) 
-[![Sonar Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=twelve-chairs_minipro-gui&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=twelve-chairs_minipro-gui)
+[![Linux CI](https://github.com/vartoulo/minipro-linux-gui/actions/workflows/linux.yml/badge.svg)](https://github.com/vartoulo/minipro-linux-gui/actions/workflows/linux.yml)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-![screenshot.png](res%2Fscreenshot.png)
-## Installation
-Coming soon as pre-compiled binary releases. For now, please build from source.
-## Dependencies
-#### MacOS
+A professional, high-performance Qt6 graphical user interface for the `minipro` open-source chip programmer backend. This edition features an intuitive overhaul designed for engineers and hobbyists alike.
 
-```
-brew install cmake ninja qt6 minipro
-```
+![Application Screenshot](res/screenshot.png)
 
-#### Ubuntu / Debian
-Install minipro CLI (required): https://gitlab.com/DavidGriffith/minipro#install-build-dependencies
+## Features
 
-```
+- **Interactive Hex Editor**: View and modify buffer data in real-time.
+- **ZIF Socket Visualization**: Dynamic 40-pin ZIF socket view that adjusts based on the selected chip.
+- **Smart Device Detection**: Automatic detection of connected programmers (TL866, T48, T56, etc.).
+- **Comprehensive Chip Support**: Leverage the vast library of supported devices from the `minipro` backend.
+- **Programming Essentials**: Load, Save, Read, Write, Verify, Erase, and Blank Check functions.
+- **Advanced Options**: SPI Clock control, Pin Detection, and Unprotect features.
+
+## Prerequisites
+
+Before using this GUI, you **must** have the `minipro` CLI tools installed on your system.
+
+- **Backend**: [David Griffith's minipro](https://gitlab.com/DavidGriffith/minipro/)
+- **Libraries**: Qt 6.2+, CMake 3.22+, Ninja Build
+
+### Install Dependencies (Ubuntu/Debian)
+```bash
+sudo apt-get update
 sudo apt-get install build-essential ninja-build cmake libgl1-mesa-dev qt6-base-dev -y
 ```
 
-  (*If your OS uses Wayland (e.g. Raspberry PI 5), please also install `qt6-wayland` via apt-get*)
+## Quick Start
 
-#### Fedora
-Install minipro CLI (required): https://gitlab.com/DavidGriffith/minipro#install-build-dependencies
+1. **Clone the repository**:
+   ```bash
+   git clone https://github.com/vartoulo/minipro-linux-gui.git
+   cd minipro-linux-gui
+   ```
 
-```
-sudo dnf groupinstall "C Development Tools and Libraries"
-sudo dnf install ninja-build cmake mesa-libGL-devel qt6-qtbase-devel -y
-```
+2. **Build and Run**:
+   Use the provided build script for an automated setup:
+   ```bash
+   chmod +x build.sh
+   ./build.sh
+   ```
 
-#### openSUSE
-Install minipro CLI (required): https://gitlab.com/DavidGriffith/minipro#install-build-dependencies
-```
-sudo zypper install --type pattern devel_basis
-sudo zypper install cmake Mesa-libGL-devel qt6-base-devel -y
-```
+3. **Install to System (Optional)**:
+   ```bash
+   cd cmake-build-minsizerel
+   sudo make install
+   ```
 
-## Build and run
-```
-git clone https://github.com/twelve-chairs/minipro-gui.git
-cd minipro-gui
-cmake -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_MAKE_PROGRAM=ninja -G Ninja -S . -B "./cmake-build-minsizerel"
-cmake --build ./cmake-build-minsizerel --target minipro-gui -- -j 2
-./cmake-build-minsizerel/minipro-gui
-```
+## Hardware Compatibility
+This GUI supports all programmers handled by the `minipro` backend, including:
+- **TL866A / TL866CS**
+- **TL866II Plus**
+- **T48 / T56**
+
+## Contributing
+Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on how to get started.
+
+## Credits
+This project is a frontend wrapper for the excellent work done by **David Griffith** and the `minipro` community. You can find the backend source code here: [GitLab - DavidGriffith/minipro](https://gitlab.com/DavidGriffith/minipro/).
+
+## Owner
+**Omar Tharwat** (Vartoulo Inc. Owner)
+- **Location**: Egypt
+- **Website**: [vartoulo.com](https://vartoulo.com)
+- **Contact**: Whatsapp [+201004992967](https://wa.me/201004992967)
+
+## License
+Copyright (c) 2026 Omar Tharwat. All rights reserved.
+Refer to the [LICENSE](LICENSE) file for more information.

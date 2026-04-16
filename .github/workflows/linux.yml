@@ -1,0 +1,37 @@
+################################################################################
+# Copyright (c) 2026 Omar Tharwat (Vartoulo Inc.)
+# Licensed under the MIT License. See LICENSE file for details.
+# Location: Egypt | Website: vartoulo.com | Whatsapp: +201004992967
+################################################################################
+
+name: Linux CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install Dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y build-essential ninja-build cmake libgl1-mesa-dev qt6-base-dev
+
+    - name: Configure CMake
+      run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+    - name: Build
+      run: cmake --build build --config Release
+
+    - name: Test
+      run: |
+        chmod +x tests/run_tests.sh
+        # Note: GUI tests might need a virtual framebuffer (Xvfb) if they open windows
+        # For now, we just verify the build
