@@ -83,7 +83,7 @@ void HexEditorWidget::paintEvent(QPaintEvent *event) {
 
   // --- DRAW STICKY HEADER ---
   painter.setFont(m_font);
-  painter.setPen(Qt::black);
+  painter.setPen(palette().text().color());
   
   // Header: Address Label
   painter.drawText(xOffset + m_margin, headerY, "Address");
@@ -97,7 +97,7 @@ void HexEditorWidget::paintEvent(QPaintEvent *event) {
   painter.drawText(xOffset + m_margin + m_addressWidth + m_hexWidth, headerY, "ASCII");
 
   // Header separator line
-  painter.setPen(QColor("#CCCCCC"));
+  painter.setPen(palette().mid().color());
   painter.drawLine(0, firstDataY - m_charHeight/2, viewport()->width(), firstDataY - m_charHeight/2);
 
   // --- DRAW DATA ROWS ---
@@ -112,7 +112,7 @@ void HexEditorWidget::paintEvent(QPaintEvent *event) {
     int lineBaseOffset = (quint64)line * m_bytesPerLine;
 
     // 1. Address (Blue)
-    painter.setPen(QColor("#007BFF")); 
+    painter.setPen(palette().highlight().color()); 
     painter.drawText(xOffset + m_margin, y, formatAddress(lineBaseOffset));
 
     // 2. Hex data
@@ -130,7 +130,7 @@ void HexEditorWidget::paintEvent(QPaintEvent *event) {
         }
         
         unsigned char byteValue = (index < m_data.size()) ? (unsigned char)m_data[index] : 0xFF;
-        painter.setPen(Qt::black);
+        painter.setPen(palette().text().color());
         painter.drawText(x, y, QString("%1").arg(byteValue, 2, 16, QChar('0')).toUpper());
     }
 
@@ -150,13 +150,13 @@ void HexEditorWidget::paintEvent(QPaintEvent *event) {
         
         unsigned char byteValue = (index < m_data.size()) ? (unsigned char)m_data[index] : 0xFF;
         QChar c = (byteValue >= 32 && byteValue <= 126) ? QChar(byteValue) : QChar('.');
-        painter.setPen(QColor("#007BFF"));
+        painter.setPen(palette().highlight().color());
         painter.drawText(x, y, c);
     }
   }
 
   // Draw vertical separators
-  painter.setPen(QColor("#DDDDDD"));
+  painter.setPen(palette().mid().color());
   painter.drawLine(xOffset + m_margin + m_addressWidth - 10, 0, xOffset + m_margin + m_addressWidth - 10, viewport()->height());
   painter.drawLine(xOffset + m_margin + m_addressWidth + m_hexWidth - 10, 0, xOffset + m_margin + m_addressWidth + m_hexWidth - 10, viewport()->height());
 }

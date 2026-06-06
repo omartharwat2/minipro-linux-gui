@@ -12,6 +12,13 @@ set -e
 BUILD_DIR="cmake-build-minsizerel"
 TARGET_NAME="minipro-gui"
 
+if [ "$1" == "build" ]; then
+    echo "--- Removing previously installed version (if any) ---"
+    rm -f ~/.local/bin/${TARGET_NAME}
+    rm -f ~/.local/share/applications/${TARGET_NAME}.desktop
+    rm -f ~/.local/share/icons/hicolor/512x512/apps/${TARGET_NAME}.png
+fi
+
 # Check if we should perform a clean build
 # A clean build is recommended if the source directory has moved,
 # which causes CMake path mismatch errors.
@@ -39,11 +46,50 @@ fi
 echo "--- Building $TARGET_NAME ---"
 cmake --build "$BUILD_DIR" --target "$TARGET_NAME" -- -j $(nproc)
 
-# Run the application
-echo "--- Build successful. Running $TARGET_NAME ---"
-if [ -f "./$BUILD_DIR/$TARGET_NAME" ]; then
-    ./"$BUILD_DIR"/"$TARGET_NAME"
+if [ "$1" == "build" ]; then
+    echo "--- Installing $TARGET_NAME ---"
+    
+    # Create directories
+    mkdir -p ~/.local/bin
+    mkdir -p ~/.local/share/applications
+    mkdir -p ~/.local/share/icons/hicolor/512x512/apps
+    
+    # Install binary
+    cp "./$BUILD_DIR/$TARGET_NAME" ~/.local/bin/
+    
+    # Install icon
+    cp logo.png ~/.local/share/icons/hicolor/512x512/apps/${TARGET_NAME}.png
+    
+    # Create .desktop file
+    cat <<EOF > ~/.local/share/applications/${TARGET_NAME}.desktop
+[Desktop Entry]
+Type=Application
+Name=minipro-gui
+Comment=Minipro GUI Application
+Exec=$HOME/.local/bin/${TARGET_NAME}
+Icon=${TARGET_NAME}
+Terminal=false
+Categories=Utility;
+EOF
+    
+    # Update desktop database
+    if command -v update-desktop-database &> /dev/null; then
+        update-desktop-database ~/.local/share/applications || true
+    fi
+    
+    # Update icon cache
+    if command -v gtk-update-icon-cache &> /dev/null; then
+        gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor || true
+    fi
+    
+    echo "--- Installation complete. You can now run $TARGET_NAME from your application launcher. ---"
 else
-    echo "Error: Binary not found at ./$BUILD_DIR/$TARGET_NAME"
-    exit 1
+    # Run the application
+    echo "--- Build successful. Running $TARGET_NAME ---"
+    if [ -f "./$BUILD_DIR/$TARGET_NAME" ]; then
+        ./"$BUILD_DIR"/"$TARGET_NAME"
+    else
+        echo "Error: Binary not found at ./$BUILD_DIR/$TARGET_NAME"
+        exit 1
+    fi
 fi

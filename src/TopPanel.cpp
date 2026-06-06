@@ -13,17 +13,6 @@
 
 TopPanel::TopPanel(QWidget *parent) : QWidget(parent) {
   setupUi();
-  // Professional Header Background & Button Styles
-  setStyleSheet("TopPanel { background-color: #F8F9FA; border-bottom: 1px solid #DEE2E6; } "
-                "QGroupBox { font-weight: bold; font-size: 10px; color: #495057; border: 1px solid #CED4DA; margin-top: 10px; padding: 5px; } "
-                "QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 3px; } "
-                "QLabel { color: #212529; font-size: 10px; } "
-                "QRadioButton { font-size: 10px; } "
-                "QCheckBox { font-size: 10px; } "
-                "QComboBox { font-size: 10px; padding: 2px; } "
-                "QPushButton { font-size: 10px; padding: 4px 8px; border: 1px solid #CED4DA; border-radius: 3px; background-color: #FFFFFF; color: #495057; } "
-                "QPushButton:hover { background-color: #E9ECEF; border-color: #ADB5BD; } "
-                "QPushButton:pressed { background-color: #DEE2E6; }");
 }
 
 void TopPanel::setupUi() {
@@ -54,7 +43,7 @@ void TopPanel::setupUi() {
   
   auto createInfoLabel = [this](const QString &text) {
       QLabel *lbl = new QLabel(text, this);
-      lbl->setStyleSheet("color: #007BFF; font-weight: normal;");
+      lbl->setObjectName("infoLabel");
       return lbl;
   };
 
@@ -71,7 +60,7 @@ void TopPanel::setupUi() {
 
   m_logoLabel = new QLabel(this);
   m_logoLabel->setText("XGecu Pro");
-  m_logoLabel->setStyleSheet("font-weight: bold; font-style: italic; color: #6C757D; font-size: 18px;");
+  m_logoLabel->setObjectName("logoLabel");
   m_logoLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
   infoLayout->addWidget(m_logoLabel, 0, 4, 2, 1);
   
@@ -111,7 +100,8 @@ void TopPanel::setupUi() {
   settingsRow->addWidget(m_width16Radio);
 
   // Status Link
-  m_upgradeLink = new QLabel("<a href='#' style='color: #007BFF; text-decoration: none;'>Upgrade is available</a>", this);
+  m_upgradeLink = new QLabel("<a href='#'>Upgrade is available</a>", this);
+  m_upgradeLink->setObjectName("upgradeLink");
   m_upgradeLink->setOpenExternalLinks(false);
   settingsRow->addWidget(m_upgradeLink);
 

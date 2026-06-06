@@ -44,7 +44,7 @@ set(CPP_FILES
     src/AutoSearchDialog.cpp
 )
 
-add_executable(${PROJECT_NAME} ${CPP_FILES} ${H_FILES})
+add_executable(${PROJECT_NAME} ${CPP_FILES} ${H_FILES} resources.qrc)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE 
     Qt::Core

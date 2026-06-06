@@ -7,6 +7,8 @@
 #include "MainWindow.h"
 
 #include <QApplication>
+#include <QGuiApplication>
+#include <QStyleHints>
 #include "AutoSearchDialog.h"
 #include <QHeaderView>
 #include <QFormLayout>
@@ -41,11 +43,28 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), m_process(new QPr
   m_progressBar->setMaximumWidth(200);
   m_progressBar->setMaximumHeight(16);
   m_progressBar->setVisible(false);
-  m_progressBar->setStyleSheet("QProgressBar { border: 1px solid #CED4DA; border-radius: 8px; text-align: center; background-color: #EEE; }"
-                               "QProgressBar::chunk { background-color: #007BFF; border-radius: 7px; }");
+  m_progressBar->setVisible(false);
+  m_progressBar->setObjectName("mainProgressBar");
   statusBar()->addPermanentWidget(m_progressBar);
-  
-  applyLightTheme();
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+  QStyleHints *styleHints = QGuiApplication::styleHints();
+  connect(styleHints, &QStyleHints::colorSchemeChanged, this, [this](Qt::ColorScheme colorScheme) {
+      if (colorScheme == Qt::ColorScheme::Dark) {
+          applyDarkTheme();
+      } else {
+          applyLightTheme();
+      }
+  });
+
+  if (styleHints->colorScheme() == Qt::ColorScheme::Dark) {
+      applyDarkTheme();
+  } else {
+      applyLightTheme();
+  }
+#else
+  applyDarkTheme();
+#endif
 
   // Connect process signals
   connect(m_process, &QProcess::finished, this, &MainWindow::onProcessFinished);
@@ -219,7 +238,7 @@ void MainWindow::createCentralWidget() {
   QVBoxLayout *zifLayout = new QVBoxLayout(zifFrame);
   
   QLabel *zifTitle = new QLabel("ZIF-40 SOCKET");
-  zifTitle->setStyleSheet("font-weight: bold; background: #E9ECEF; padding: 4px;");
+  zifTitle->setObjectName("zifTitle");
   zifLayout->addWidget(zifTitle);
   
   m_zifWidget = new ZifWidget(zifFrame);
@@ -234,9 +253,7 @@ void MainWindow::createToolbar() {
   m_toolbar = addToolBar("Main Toolbar");
   m_toolbar->setMovable(false);
   m_toolbar->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-  m_toolbar->setStyleSheet("QToolBar { border-bottom: 1px solid #DEE2E6; background: white; spacing: 10px; padding: 5px; } "
-                           "QToolButton { border: none; padding: 5px; color: #495057; font-weight: bold; font-size: 10px; } "
-                           "QToolButton:hover { background: #E9ECEF; border-radius: 4px; }");
+  m_toolbar->setIconSize(QSize(24, 24));
 
   auto addAction = [this](const QString &text, QStyle::StandardPixmap icon, const char* slot) {
     QAction *action = m_toolbar->addAction(qApp->style()->standardIcon(icon), text);
@@ -315,11 +332,11 @@ void MainWindow::applyLightTheme() {
   } else {
     // Modern Engineering Light Theme
     qss = R"(
-      QMainWindow { background-color: #F8F9FA; }
+      QMainWindow, QDialog { background-color: #F8F9FA; }
       QDockWidget { color: #343A40; font-weight: 500; border: 1px solid #DEE2E6; }
       QDockWidget::title { background: #E9ECEF; padding-left: 12px; padding-top: 6px; border-bottom: 1px solid #DEE2E6; }
-      QToolBar { background: #FFFFFF; border-bottom: 1px solid #DEE2E6; spacing: 12px; padding: 4px; }
-      QToolButton { color: #495057; padding: 6px; border-radius: 6px; border: 1px solid transparent; font-weight: bold; }
+      QToolBar { background: #FFFFFF; border-bottom: 1px solid #DEE2E6; spacing: 8px; padding: 3px; }
+      QToolButton { color: #495057; padding: 4px 8px; border-radius: 4px; border: 1px solid transparent; font-weight: bold; font-size: 10px; }
       QToolButton:hover { background: #F1F3F5; border: 1px solid #CED4DA; }
       QStatusBar { background: #F8F9FA; color: #6C757D; border-top: 1px solid #DEE2E6; padding: 2px; }
       QMenuBar { background: #FFFFFF; color: #212529; border-bottom: 1px solid #DEE2E6; }
@@ -335,9 +352,84 @@ void MainWindow::applyLightTheme() {
       QTabBar::tab { background: #F1F3F5; color: #6C757D; padding: 10px 24px; margin-right: 2px; border-top-left-radius: 4px; border-top-right-radius: 4px; }
       QTabBar::tab:selected { background: #FFFFFF; color: #007BFF; border-bottom: 3px solid #007BFF; font-weight: bold; }
       QPlainTextEdit { background: #FFFFFF; color: #212529; border: none; font-family: 'Source Code Pro', 'Courier New'; font-size: 10pt; }
+      QListWidget { border: 1px solid #CED4DA; background: #FFFFFF; color: #212529; font-size: 10px; }
+      QListWidget::item:selected { background: #E9ECEF; color: #007BFF; }
+      #descLabel { background: #FFF3CD; padding: 5px; border-radius: 4px; color: #856404; }
       QScrollBar:vertical { background: #F8F9FA; width: 14px; border: none; }
       QScrollBar::handle:vertical { background: #DEE2E6; border-radius: 7px; min-height: 24px; margin: 2px; }
       QScrollBar::handle:vertical:hover { background: #ADB5BD; }
+      #mainProgressBar { border: 1px solid #CED4DA; border-radius: 8px; text-align: center; background-color: #EEE; }
+      #mainProgressBar::chunk { background-color: #007BFF; border-radius: 7px; }
+      #zifTitle { font-weight: bold; background: #E9ECEF; padding: 4px; color: #212529; }
+      TopPanel { background-color: #F8F9FA; border-bottom: 1px solid #DEE2E6; }
+      TopPanel QGroupBox { font-weight: bold; font-size: 10px; color: #495057; border: 1px solid #CED4DA; margin-top: 10px; padding: 5px; }
+      TopPanel QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 3px; }
+      TopPanel QLabel { color: #212529; font-size: 10px; }
+      TopPanel QRadioButton { font-size: 10px; color: #212529; }
+      TopPanel QCheckBox { font-size: 10px; color: #212529; }
+      TopPanel QComboBox { font-size: 10px; padding: 2px; }
+      TopPanel QPushButton { font-size: 10px; padding: 4px 8px; border: 1px solid #CED4DA; border-radius: 3px; background-color: #FFFFFF; color: #495057; }
+      TopPanel QPushButton:hover { background-color: #E9ECEF; border-color: #ADB5BD; }
+      TopPanel QPushButton:pressed { background-color: #DEE2E6; }
+      #infoLabel { color: #007BFF; font-weight: normal; }
+      #logoLabel { font-weight: bold; font-style: italic; color: #6C757D; font-size: 18px; }
+      #upgradeLink a { color: #007BFF; text-decoration: none; }
+    )";
+  }
+  qApp->setStyleSheet(qss);
+}
+
+void MainWindow::applyDarkTheme() {
+  QFile file(":/res/dark_theme.qss");
+  QString qss;
+  if (file.open(QFile::ReadOnly)) {
+    qss = QLatin1String(file.readAll());
+  } else {
+    // Modern Engineering Dark Theme
+    qss = R"(
+      QMainWindow, QDialog { background-color: #212529; }
+      QDockWidget { color: #E9ECEF; font-weight: 500; border: 1px solid #495057; }
+      QDockWidget::title { background: #343A40; padding-left: 12px; padding-top: 6px; border-bottom: 1px solid #495057; }
+      QToolBar { background: #2B3035; border-bottom: 1px solid #495057; spacing: 8px; padding: 3px; }
+      QToolButton { color: #E9ECEF; padding: 4px 8px; border-radius: 4px; border: 1px solid transparent; font-weight: bold; font-size: 10px; }
+      QToolButton:hover { background: #343A40; border: 1px solid #495057; }
+      QStatusBar { background: #212529; color: #ADB5BD; border-top: 1px solid #495057; padding: 2px; }
+      QMenuBar { background: #2B3035; color: #E9ECEF; border-bottom: 1px solid #495057; }
+      QMenuBar::item:selected { background: #343A40; }
+      QGroupBox { border: 1px solid #495057; border-radius: 8px; margin-top: 12px; color: #E9ECEF; font-weight: 600; background: #2B3035; }
+      QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 4px; }
+      QCheckBox { color: #E9ECEF; spacing: 8px; }
+      QComboBox { background: #2B3035; color: #E9ECEF; border: 1px solid #495057; padding: 4px; border-radius: 4px; }
+      QLineEdit { background: #2B3035; color: #E9ECEF; border: 1px solid #495057; padding: 4px; border-radius: 4px; }
+      QPushButton { background: #007BFF; color: #FFFFFF; border: none; padding: 8px 16px; border-radius: 5px; font-weight: bold; }
+      QPushButton:hover { background: #0056B3; }
+      QTabWidget::pane { border: 1px solid #495057; background: #2B3035; border-radius: 4px; }
+      QTabBar::tab { background: #343A40; color: #ADB5BD; padding: 10px 24px; margin-right: 2px; border-top-left-radius: 4px; border-top-right-radius: 4px; }
+      QTabBar::tab:selected { background: #2B3035; color: #0D6EFD; border-bottom: 3px solid #0D6EFD; font-weight: bold; }
+      QPlainTextEdit { background: #212529; color: #E9ECEF; border: none; font-family: 'Source Code Pro', 'Courier New'; font-size: 10pt; }
+      QListWidget { border: 1px solid #495057; background: #2B3035; color: #E9ECEF; font-size: 10px; }
+      QListWidget::item:selected { background: #343A40; color: #0D6EFD; }
+      #descLabel { background: #343A40; padding: 5px; border-radius: 4px; color: #E9ECEF; border: 1px solid #495057; }
+      QScrollBar:vertical { background: #212529; width: 14px; border: none; }
+      QScrollBar::handle:vertical { background: #495057; border-radius: 7px; min-height: 24px; margin: 2px; }
+      QScrollBar::handle:vertical:hover { background: #6C757D; }
+      QLabel { color: #E9ECEF; }
+      #mainProgressBar { border: 1px solid #495057; border-radius: 8px; text-align: center; background-color: #343A40; color: #E9ECEF; }
+      #mainProgressBar::chunk { background-color: #0D6EFD; border-radius: 7px; }
+      #zifTitle { font-weight: bold; background: #343A40; padding: 4px; color: #E9ECEF; }
+      TopPanel { background-color: #212529; border-bottom: 1px solid #495057; }
+      TopPanel QGroupBox { font-weight: bold; font-size: 10px; color: #E9ECEF; border: 1px solid #495057; margin-top: 10px; padding: 5px; background: #2B3035; }
+      TopPanel QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 3px; }
+      TopPanel QLabel { color: #E9ECEF; font-size: 10px; }
+      TopPanel QRadioButton { font-size: 10px; color: #E9ECEF; }
+      TopPanel QCheckBox { font-size: 10px; color: #E9ECEF; }
+      TopPanel QComboBox { font-size: 10px; padding: 2px; background: #2B3035; color: #E9ECEF; border: 1px solid #495057; }
+      TopPanel QPushButton { font-size: 10px; padding: 4px 8px; border: 1px solid #495057; border-radius: 3px; background-color: #2B3035; color: #E9ECEF; }
+      TopPanel QPushButton:hover { background-color: #343A40; border-color: #6C757D; }
+      TopPanel QPushButton:pressed { background-color: #495057; }
+      #infoLabel { color: #0D6EFD; font-weight: normal; }
+      #logoLabel { font-weight: bold; font-style: italic; color: #ADB5BD; font-size: 18px; }
+      #upgradeLink a { color: #0D6EFD; text-decoration: none; }
     )";
   }
   qApp->setStyleSheet(qss);

@@ -20,14 +20,6 @@ AutoSearchDialog::AutoSearchDialog(QWidget *parent)
   setWindowTitle("Auto Search 25 Flash or VGA_HDMI_ISP");
   setFixedSize(600, 420);
   setupUi();
-  setStyleSheet("QDialog { background-color: #F8F9FA; } "
-                "QGroupBox { font-weight: bold; font-size: 11px; color: #495057; border: 1px solid #CED4DA; margin-top: 10px; padding: 10px; } "
-                "QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 3px; } "
-                "QLabel { font-size: 10px; color: #212529; } "
-                "QListWidget { border: 1px solid #CED4DA; background: #F1F3F5; font-size: 10px; color: #495057; } "
-                "QLineEdit { background: #E9ECEF; border: 1px solid #CED4DA; padding: 2px; font-size: 10px; color: #495057; } "
-                "QComboBox { background: white; border: 1px solid #CED4DA; padding: 2px; font-size: 10px; color: #495057; } "
-                "QPushButton { font-size: 10px; padding: 6px 12px; } ");
 
   m_process = new QProcess(this);
   connect(m_process, &QProcess::finished, this, &AutoSearchDialog::onProcessFinished);
@@ -47,7 +39,7 @@ void AutoSearchDialog::setupUi() {
   QLabel *descLabel = new QLabel("Only for 8/16 Pins or VGA_HDMI_ISP 25s Nor/SPI Nand Flash Memory. "
                                  "Identify the chip ID and suggest matches automatically.", this);
   descLabel->setWordWrap(true);
-  descLabel->setStyleSheet("background: #FFF3CD; padding: 5px; border-radius: 4px; color: #856404;");
+  descLabel->setObjectName("descLabel");
   descVBoxLayout->addWidget(descLabel);
   leftLayout->addWidget(descBox);
 

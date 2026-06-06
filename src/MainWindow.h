@@ -61,6 +61,7 @@ class MainWindow : public QMainWindow {
   void createBottomPanel();
   void createDockWidgets();
   void applyLightTheme();
+  void applyDarkTheme();
   QString getFlashSizeInfo(const QString &model);
   void setControlsEnabled(bool enabled);
 

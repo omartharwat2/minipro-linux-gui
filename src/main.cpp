@@ -10,7 +10,7 @@
 
 int main(int argc, char *argv[]) {
   QApplication application(argc, argv);
-  QGuiApplication::setWindowIcon(QIcon(":/res/AppIcon.png"));
+  QGuiApplication::setWindowIcon(QIcon(":/logo.png"));
   QCoreApplication::setOrganizationName("Vartoulo Inc.");
   QCoreApplication::setOrganizationDomain("vartoulo.com");
   QCoreApplication::setApplicationName("minipro-gui");
